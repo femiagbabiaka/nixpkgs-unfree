@@ -23,7 +23,10 @@ jobs:
       - name: Update flake inputs
         run: nix flake update --accept-flake-config
       - name: Check flake evaluates
-        run: nix eval --accept-flake-config .#legacyPackages.x86_64-linux.hello.name
+        run: |
+          for system in x86_64-linux aarch64-darwin; do
+            nix eval --accept-flake-config --option allow-import-from-derivation false --json ".#legacyPackages.$system" --apply 'p: map (d: d.drvPath) [ p.hello p.emacs p.llm-agents.antigravity-cli p.llm-agents.claude-code p.llm-agents.codex p.llm-agents.opencode p.llm-agents.pi ]'
+          done
       - name: Commit and push
         run: |
           if git diff --quiet flake.lock; then
