@@ -2,12 +2,13 @@
   description = "nixpkgs with the unfree bits enabled";
 
   inputs = {
-      nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
+      llm-agents.url = "github:numtide/llm-agents.nix";
+      nixpkgs.follows = "llm-agents/nixpkgs";
       emacs-overlay.url = "github:nix-community/emacs-overlay/master";
   };
 
   outputs =
-    { self, nixpkgs, emacs-overlay }:
+    { self, nixpkgs, emacs-overlay, llm-agents }:
     let
       # Support the same list of systems as upstream.
       systems = lib.systems.flakeExposed;
@@ -37,6 +38,7 @@
           };
           overlays = [ 
             emacs-overlay.overlays.default 
+            llm-agents.overlays.shared-nixpkgs
           ];
         }
       );
